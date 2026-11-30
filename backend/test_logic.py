@@ -55,10 +55,10 @@ print("Estimated arrival time:", eta, "minutes")
 # Test nearby stop warning
 
 near = is_near(
+    13.0698,
+    74.9910,
     hostel_lat,
-    hostel_lng,
-    college_lat,
-    college_lng
+    hostel_lng
 )
 
 print("Is bus near Hostel?", near)
