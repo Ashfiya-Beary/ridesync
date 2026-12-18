@@ -1,7 +1,6 @@
 import sqlite3
 from pathlib import Path
 
-
 STOPS = [
     {"id": 1, "name": "Yenepoya Hostel", "lat": 12.845575840450962, "lng": 74.85110383985061},
     {"id": 2, "name": "Mangaldevi", "lat": 12.85144907149165, "lng": 74.8436118634856},
@@ -45,6 +44,7 @@ def create_tables():
             next_stop_id INTEGER NOT NULL
         )
     """)
+
     connection.execute("""
         CREATE TABLE IF NOT EXISTS students (
             id INTEGER PRIMARY KEY,
@@ -62,14 +62,22 @@ def create_tables():
             FOREIGN KEY (student_id) REFERENCES students(id)
         )
     """)
+
     for stop in STOPS:
-        connection.execute(
-            """
+        connection.execute("""
             INSERT OR REPLACE INTO stops (id, name, lat, lng)
             VALUES (?, ?, ?, ?)
-            """,
-            (stop["id"], stop["name"], stop["lat"], stop["lng"]),
-        )
+        """, (stop["id"], stop["name"], stop["lat"], stop["lng"]))
+
+    demo_students = [
+        (101, "Haneen", "RIDESYNC-DEMO-101"),
+        (102, "Nowsiya", "RIDESYNC-DEMO-102"),
+    ]
+
+    connection.executemany("""
+        INSERT OR IGNORE INTO students (id, name, qr_code)
+        VALUES (?, ?, ?)
+    """, demo_students)
 
     connection.commit()
     connection.close()
