@@ -45,7 +45,23 @@ def create_tables():
             next_stop_id INTEGER NOT NULL
         )
     """)
+    connection.execute("""
+        CREATE TABLE IF NOT EXISTS students (
+            id INTEGER PRIMARY KEY,
+            name TEXT NOT NULL,
+            qr_code TEXT NOT NULL UNIQUE
+        )
+    """)
 
+    connection.execute("""
+        CREATE TABLE IF NOT EXISTS attendance (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            student_id INTEGER NOT NULL,
+            bus_id INTEGER NOT NULL,
+            boarded_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (student_id) REFERENCES students(id)
+        )
+    """)
     for stop in STOPS:
         connection.execute(
             """
