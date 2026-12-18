@@ -1,14 +1,8 @@
 
-# RideSync Bus Simulator
+from data import STOPS
 
-# Sample bus stops
-stops = [
-    {"id": 1, "name": "College Gate", "lat": 13.0700, "lng": 74.9900},
-    {"id": 2, "name": "Hostel", "lat": 13.0695, "lng": 74.9925},
-    {"id": 3, "name": "Market", "lat": 13.0680, "lng": 74.9950},
-    {"id": 4, "name": "Temple Road", "lat": 13.0665, "lng": 74.9975},
-    {"id": 5, "name": "Bus Stand", "lat": 13.0650, "lng": 75.0000}
-]
+# Use all actual bus stops from data.py
+stops = STOPS
 
 # Current bus position
 current_stop_index = 0
@@ -19,7 +13,7 @@ total_steps = 20
 # Current movement step
 current_step = 0
 
-# Starting bus location
+# Starting bus location: Yenepoya Hostel
 bus_lat = stops[0]["lat"]
 bus_lng = stops[0]["lng"]
 
