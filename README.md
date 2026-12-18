@@ -1,58 +1,122 @@
-# RideSync
+# RideSync – College Bus Tracking System
 
-This is our college mini project. Students at our college don't know where the bus is, so they wait at the stop and can't tell if it already left or is still coming. RideSync is our try to fix that.
+## About the Project
 
-A student opens the page, picks their stop, and sees the bus on a map, how many minutes it will take to reach that stop, and a "BUS IS NEAR" message when it gets close.
+RideSync is our college mini-project. Students often wait at bus stops without knowing where the college bus is or when it will arrive.
 
-We don't have a real GPS device, so the bus you see is a fake one made by a simulator. Everything else works the same way it would with a real bus.
+RideSync helps students check the simulated bus location, select their bus stop, view the estimated arrival time (ETA), and receive a "BUS IS NEAR!" alert.
 
-## What it can do right now
-- Shows the bus stops on a map
-- Shows a bus moving on the map, updated every second
-- Shows the ETA for the stop you choose
-- Shows "BUS IS NEAR" when the bus gets close to your stop
+The project also provides an Admin Dashboard to monitor the bus and view the status of all stops.
 
-## How it works
-Our Flask server has a simulator that moves the bus. The web page asks the server every second, "where is the bus?". If you picked a stop, it also asks "how many minutes?" and "is the bus near?". The answers come back, and the page shows them on the map and in the box on the right side.
+We do not use a real GPS device. The bus location is simulated using a Python program.
 
-## Tools we used
-- Python and Flask for the server
-- HTML, CSS and JavaScript for the page
-- Leaflet and OpenStreetMap for the map
-- Git and GitHub to work together as a team
+## Features
 
-## How to run it
-First time only, in the backend folder:
-python -m venv venv
-venv\Scripts\activate
-python -m pip install flask flask-cors
+### Student
+- Student login.
+- Interactive map showing bus stops.
+- Simulated moving bus.
+- Select a bus stop.
+- View estimated arrival time (ETA).
+- Receive a "BUS IS NEAR!" alert.
 
-Start the server, in the backend folder:
-venv\Scripts\activate
+### Admin
+- Admin login.
+- View Bus 1 location.
+- View latitude and longitude.
+- View the next stop.
+- View all bus stops in a table.
+- Check ETA, distance and stop status.
+- Dashboard updates automatically.
+
+## Technologies Used
+
+- React – Frontend website.
+- Python – Backend programming.
+- Flask – Backend server.
+- HTML and CSS – Website structure and design.
+- Leaflet – Interactive map.
+- OpenStreetMap – Map data.
+- REST API – Communication between frontend and backend.
+- JSON – Data exchange format.
+- Git and GitHub – Team collaboration.
+
+## Login Details
+
+**Student**
+- Username: student
+- Password: student123
+
+**Admin**
+- Username: admin
+- Password: admin123
+
+## How to Run the Project
+
+### Step 1: Start the Backend
+
+Open Terminal 1 in VS Code.
+
+```powershell
+cd C:\Users\ASHFIYA\OneDrive\Documents\ridesync\backend
 python app.py
+```
 
-Start the page, in a second terminal, in the frontend folder:
-python -m http.server 8000
+Backend address: http://127.0.0.1:5000
 
-Then open http://localhost:8000 in the browser.
+If Flask is missing, install the required packages:
 
-## Who did what
-- Member 1:Fathima Sheik (Flask server)
-- Member 2:Nowsiya (simulator, ETA and near logic)
-- Member 3:Beary Aysha Asfiya Sadiq (map page, panel, GitHub)
-- Member 4:Rhonuk Shifana (panel and driver page)
+```powershell
+python -m pip install flask flask-cors
+```
 
-## Problems we ran into
-- On one laptop, Windows blocked pip, so we used "python -m pip install" instead.
-- The browser kept showing the old page after we changed the code. A hard reload (Ctrl + Shift + R) fixed it.
-- The stops on the map are still sample places, not our real bus route.
+### Step 2: Start the React Frontend
 
-## What it can't do yet
-- The bus is fake, not real GPS
-- The ETA is just distance divided by speed. It doesn't know if the bus already passed your stop.
-- Only one bus and one route
+Open Terminal 2 in VS Code.
 
-## What we want to add later
-- Real GPS from the driver's phone
-- A QR bus pass and an admin page
-- A better ETA that uses the order of the stops
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+cd C:\Users\ASHFIYA\OneDrive\Documents\ridesync\frontend-react
+npm install
+npm run dev
+```
+
+Open the website:
+
+http://localhost:5173
+
+Keep both terminals running while using the website.
+
+## Team Members
+
+- Member 1: Fathima Sheik – Flask server.
+- Member 2: Nowsiya – Simulator, ETA and near logic.
+- Member 3: Beary Aysha Asfiya Sadiq – Map page, panel and GitHub.
+- Member 4: Rhonuk Shifana – Panel and driver page.
+
+## Project Limitations
+
+- The bus location is simulated, not real GPS.
+- Only one bus and one route are supported.
+- ETA is calculated using straight-line distance and assumed speed.
+- ETA does not know if the bus has already passed a stop.
+- Login uses fixed accounts and is not secure.
+- The stops currently use sample locations, not the real college bus route.
+
+## Future Improvements
+
+- Real-time GPS tracking.
+- Secure login system.
+- Database integration.
+- Driver tracking page.
+- QR bus pass.
+- Improved ETA calculation.
+- Crowd estimation.
+
+## Development Challenges
+
+- Integrating the React frontend with the Flask backend using REST APIs.
+- Displaying simulated bus location data on the interactive map.
+- Implementing ETA calculation and bus arrival alerts.
+- Updating bus location and stop information automatically.
+- Integrating individual modules developed by different team members.
