@@ -1,0 +1,14 @@
+.student-layout {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 16px;
+  align-items: start;
+}
+.map-card { padding: 0; overflow: hidden; }
+.map-box { height: 70vh; width: 100%; }
+.eta { font-size: 18px; font-weight: bold; color: var(--blue); }
+
+@media (max-width: 800px) {
+  .student-layout { grid-template-columns: 1fr; }
+  .map-box { height: 50vh; }
+}
