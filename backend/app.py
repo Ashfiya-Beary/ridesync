@@ -222,6 +222,25 @@ def record_attendance():
         connection.close()
 
 
+@app.get("/api/students/<int:student_id>/pass")
+def get_student_pass(student_id):
+    connection = sqlite3.connect(DATABASE_FILE)
 
+    try:
+        student = connection.execute(
+            "SELECT id, name, qr_code FROM students WHERE id = ?",
+            (student_id,),
+        ).fetchone()
+    finally:
+        connection.close()
+
+    if student is None:
+        return jsonify({"error": "Student not found"}), 404
+
+    return jsonify({
+        "id": student[0],
+        "name": student[1],
+        "qr_code": student[2],
+    })
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
