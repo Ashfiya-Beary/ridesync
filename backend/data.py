@@ -78,7 +78,12 @@ def create_tables():
         INSERT OR IGNORE INTO students (id, name, qr_code)
         VALUES (?, ?, ?)
     """, demo_students)
+    columns = {
+        row[1] for row in connection.execute("PRAGMA table_info(attendance)")
+    }
 
+    if "trip" not in columns:
+        connection.execute("ALTER TABLE attendance ADD COLUMN trip TEXT")
     connection.commit()
     connection.close()
 

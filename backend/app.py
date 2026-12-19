@@ -183,6 +183,11 @@ def record_attendance():
     if data.get("bus_id") != 1:
         return jsonify({"error": "Bus not found"}), 404
 
+    trip = data.get("trip")
+
+    if trip not in ("morning", "evening"):
+        return jsonify({"error": "Trip must be morning or evening"}), 400
+
     connection = sqlite3.connect(DATABASE_FILE)
 
     try:
@@ -199,23 +204,22 @@ def record_attendance():
         existing = connection.execute(
             """
             SELECT id FROM attendance
-            WHERE student_id = ?
-              AND bus_id = ?
-              AND date(boarded_at, '+5 hours', '+30 minutes')
-                  = date('now', '+5 hours', '+30 minutes')
+            WHERE student_id = ? AND bus_id = ? AND trip = ?
+            AND date(boarded_at, '+330 minutes') =
+                date('now', '+330 minutes')
             """,
-            (student[0], 1),
+            (student[0], 1, trip),
         ).fetchone()
 
         if existing:
             return jsonify({"message": "Attendance already recorded"}), 409
 
         connection.execute(
-            "INSERT INTO attendance (student_id, bus_id) VALUES (?, ?)",
-            (student[0], 1),
+            "INSERT INTO attendance (student_id, bus_id, trip) VALUES (?, ?, ?)",
+            (student[0], 1, trip),
         )
-
         connection.commit()
+
         return jsonify({"message": "Attendance recorded"}), 201
 
     finally:
