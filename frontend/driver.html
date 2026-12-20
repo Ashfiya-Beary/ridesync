@@ -1,9 +1,12 @@
 
+
 <!DOCTYPE html>
 <html>
 <head>
     <title>RideSync Driver</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <script src="https://unpkg.com/html5-qrcode"></script>
 
     <style>
         body {
@@ -48,16 +51,22 @@
             background: #1769e0;
             color: white;
             font-weight: bold;
+            cursor: pointer;
         }
 
         .stop {
             background: #dc3545;
         }
 
-        #status {
+        #status, #qrStatus {
             margin-top: 20px;
             text-align: center;
             font-weight: bold;
+        }
+
+        #reader {
+            width: 100%;
+            margin-top: 15px;
         }
     </style>
 </head>
@@ -69,7 +78,7 @@
     <h2>RideSync Driver</h2>
 
     <label>Bus ID</label>
-    <input type="text" id="busId" placeholder="Enter BUS01">
+    <input type="number" id="busId" placeholder="Enter Bus ID (example: 1)">
 
     <label>Current Bus Location</label>
 
@@ -92,9 +101,165 @@
 
     <p id="status">Tracking not started</p>
 
+    <hr>
+
+    <h2>Student QR Attendance</h2>
+
+    <button onclick="startScanner()">
+        Start QR Scanner
+    </button>
+
+    <div id="reader"></div>
+
+    <p id="qrStatus">Scanner not started</p>
+
+    <button class="stop" onclick="stopScanner()">
+        Stop Scanner
+    </button>
+
 </div>
 
 <script src="driver.js"></script>
+
+<script>
+    // Replace this with Member 1's laptop IP later.
+    const API_BASE = "http://YOUR_LAPTOP_IP:5000";
+
+    let scanner = null;
+    let processing = false;
+
+    async function startScanner() {
+
+        if (scanner) return;
+
+        const busId = document.getElementById("busId").value;
+
+        if (!busId || Number(busId) <= 0) {
+            document.getElementById("qrStatus").innerText =
+                "Please enter a valid Bus ID first";
+            return;
+        }
+
+        if (typeof Html5Qrcode === "undefined") {
+            document.getElementById("qrStatus").innerText =
+                "QR scanner library could not load";
+            return;
+        }
+
+        scanner = new Html5Qrcode("reader");
+
+        try {
+            await scanner.start(
+                { facingMode: "environment" },
+                { fps: 10, qrbox: 220 },
+                handleScan
+            );
+
+            document.getElementById("qrStatus").innerText =
+                "Camera started. Scan student QR.";
+
+        } catch (error) {
+            scanner = null;
+            document.getElementById("qrStatus").innerText =
+                "Camera error. Allow camera permission and use HTTPS.";
+        }
+    }
+
+    async function handleScan(qrCode) {
+
+        if (processing) return;
+
+        processing = true;
+
+        document.getElementById("qrStatus").innerText =
+            "Checking student...";
+
+        try {
+            const busId = Number(
+                document.getElementById("busId").value
+            );
+
+            const verifyResponse = await fetch(
+                API_BASE + "/api/verify-pass",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        qr_code: qrCode
+                    })
+                }
+            );
+
+            const student = await verifyResponse.json();
+
+            if (!verifyResponse.ok || student.valid !== true) {
+                document.getElementById("qrStatus").innerText =
+                    "Invalid student QR code";
+                return;
+            }
+
+            document.getElementById("qrStatus").innerText =
+                "Verified: " + student.name +
+                ". Recording attendance...";
+
+            const attendanceResponse = await fetch(
+                API_BASE + "/api/attendance",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        bus_id: busId,
+                        qr_code: qrCode
+                    })
+                }
+            );
+
+            const result = await attendanceResponse.json();
+
+            if (attendanceResponse.status === 201) {
+                document.getElementById("qrStatus").innerText =
+                    "Attendance recorded for " + student.name;
+            } else if (attendanceResponse.status === 409) {
+                document.getElementById("qrStatus").innerText =
+                    "Attendance already recorded for " + student.name;
+            } else {
+                document.getElementById("qrStatus").innerText =
+                    result.message || result.error || "Attendance failed";
+            }
+
+        } catch (error) {
+            document.getElementById("qrStatus").innerText =
+                "Backend connection failed. Check server connection.";
+        } finally {
+            setTimeout(() => {
+                processing = false;
+            }, 2000);
+        }
+    }
+
+    async function stopScanner() {
+
+        if (scanner) {
+            try {
+                await scanner.stop();
+                scanner.clear();
+            } catch (error) {
+                console.log(error);
+            }
+
+            scanner = null;
+        }
+
+        processing = false;
+
+        document.getElementById("qrStatus").innerText =
+            "Scanner stopped";
+    }
+</script>
 
 </body>
 </html>
