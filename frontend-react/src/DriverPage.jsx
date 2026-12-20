@@ -2,7 +2,7 @@
 import { useEffect, useState, useRef } from 'react'
 import { SERVER } from './api.js'
 
-const STORAGE_KEY = 'ridesync_announced_absence_ids_v2'
+const STORAGE_KEY = 'ridesync_announced_absence_ids_v3'
 
 const driverTranslations = {
   en: {
@@ -43,7 +43,12 @@ const driverTranslations = {
     started: 'Journey started successfully',
     ended: 'Journey ended successfully',
     voiceEnabledMessage: 'RideSync driver voice alerts are enabled.',
-    announcement: 'Attention. {stop} stop. Absent students: {names}.'
+    announcement: 'Attention. {stop} stop. Absent students: {names}.',
+    absenceTitle: "Today's Absence Records",
+    student: 'Student',
+    stop: 'Bus Stop',
+    journey: 'Journey',
+    noAbsences: 'No absence records for today.',
   },
 
   kn: {
@@ -84,7 +89,12 @@ const driverTranslations = {
     started: 'ಪ್ರಯಾಣ ಯಶಸ್ವಿಯಾಗಿ ಪ್ರಾರಂಭವಾಯಿತು',
     ended: 'ಪ್ರಯಾಣ ಯಶಸ್ವಿಯಾಗಿ ಮುಗಿಯಿತು',
     voiceEnabledMessage: 'RideSync ಚಾಲಕರ ಧ್ವನಿ ಎಚ್ಚರಿಕೆಗಳು ಸಕ್ರಿಯವಾಗಿವೆ.',
-    announcement: 'ಗಮನಿಸಿ. {stop} ನಿಲ್ದಾಣ. ಗೈರುಹಾಜರಾದ ವಿದ್ಯಾರ್ಥಿಗಳು: {names}.'
+    announcement: 'ಗಮನಿಸಿ. {stop} ನಿಲ್ದಾಣ. ಗೈರುಹಾಜರಾದ ವಿದ್ಯಾರ್ಥಿಗಳು: {names}.',
+    absenceTitle: 'ಇಂದಿನ ಗೈರುಹಾಜರಿ ದಾಖಲೆಗಳು',
+    student: 'ವಿದ್ಯಾರ್ಥಿ',
+    stop: 'ಬಸ್ ನಿಲ್ದಾಣ',
+    journey: 'ಪ್ರಯಾಣ',
+    noAbsences: 'ಇಂದು ಗೈರುಹಾಜರಿ ದಾಖಲೆಗಳಿಲ್ಲ.',
   },
 
   ml: {
@@ -125,7 +135,12 @@ const driverTranslations = {
     started: 'യാത്ര വിജയകരമായി ആരംഭിച്ചു',
     ended: 'യാത്ര വിജയകരമായി അവസാനിച്ചു',
     voiceEnabledMessage: 'RideSync ഡ്രൈവർ ശബ്ദ അറിയിപ്പുകൾ പ്രവർത്തനക്ഷമമാണ്.',
-    announcement: 'ശ്രദ്ധിക്കുക. {stop} സ്റ്റോപ്പ്. ഹാജരാകാത്ത വിദ്യാർത്ഥികൾ: {names}.'
+    announcement: 'ശ്രദ്ധിക്കുക. {stop} സ്റ്റോപ്പ്. ഹാജരാകാത്ത വിദ്യാർത്ഥികൾ: {names}.',
+    absenceTitle: 'ഇന്നത്തെ അവധി രേഖകൾ',
+    student: 'വിദ്യാർത്ഥി',
+    stop: 'ബസ് സ്റ്റോപ്പ്',
+    journey: 'യാത്ര',
+    noAbsences: 'ഇന്ന് അവധി രേഖകളില്ല.',
   },
 
   hi: {
@@ -166,7 +181,12 @@ const driverTranslations = {
     started: 'यात्रा सफलतापूर्वक शुरू हुई',
     ended: 'यात्रा सफलतापूर्वक समाप्त हुई',
     voiceEnabledMessage: 'RideSync ड्राइवर आवाज़ अलर्ट चालू हैं।',
-    announcement: 'ध्यान दें। {stop} बस स्टॉप। अनुपस्थित छात्र: {names}।'
+    announcement: 'ध्यान दें। {stop} बस स्टॉप। अनुपस्थित छात्र: {names}।',
+    absenceTitle: 'आज की अनुपस्थिति के रिकॉर्ड',
+    student: 'छात्र',
+    stop: 'बस स्टॉप',
+    journey: 'यात्रा',
+    noAbsences: 'आज अनुपस्थिति का कोई रिकॉर्ड नहीं है।',
   }
 }
 
@@ -175,6 +195,37 @@ const voiceLocales = {
   kn: 'kn-IN',
   ml: 'ml-IN',
   hi: 'hi-IN'
+}
+
+function getDistance(lat1, lng1, lat2, lng2) {
+  const toRadians = value => value * Math.PI / 180
+
+  const dLat = toRadians(lat2 - lat1)
+  const dLng = toRadians(lng2 - lng1)
+
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRadians(lat1)) *
+    Math.cos(toRadians(lat2)) *
+    Math.sin(dLng / 2) ** 2
+
+  return 6371000 * 2 *
+    Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
+}
+
+function getToday() {
+  const now = new Date()
+
+  return (
+    now.getFullYear() + '-' +
+    String(now.getMonth() + 1).padStart(2, '0') + '-' +
+    String(now.getDate()).padStart(2, '0')
+  )
+}
+
+function isToday(record) {
+  const date = record.date || record.request_date || ''
+  return String(date).slice(0, 10) === getToday()
 }
 
 export default function DriverPage({ language = 'en' }) {
@@ -186,6 +237,7 @@ export default function DriverPage({ language = 'en' }) {
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [voiceEnabled, setVoiceEnabled] = useState(false)
+  const [absenceRecords, setAbsenceRecords] = useState([])
 
   const pendingAbsences = useRef([])
   const announcedIds = useRef(new Set(
@@ -194,22 +246,11 @@ export default function DriverPage({ language = 'en' }) {
   const checking = useRef(false)
   const journeyRunning = useRef(false)
   const currentTrip = useRef('morning')
-  const sessionInitialized = useRef(false)
 
   function saveAnnouncedIds() {
     localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify([...announcedIds.current])
-    )
-  }
-
-  function getToday() {
-    const now = new Date()
-
-    return (
-      now.getFullYear() + '-' +
-      String(now.getMonth() + 1).padStart(2, '0') + '-' +
-      String(now.getDate()).padStart(2, '0')
     )
   }
 
@@ -220,6 +261,7 @@ export default function DriverPage({ language = 'en' }) {
     }
 
     setVoiceEnabled(true)
+    setError('')
 
     const speech = new SpeechSynthesisUtterance(
       t.voiceEnabledMessage
@@ -227,15 +269,20 @@ export default function DriverPage({ language = 'en' }) {
 
     speech.lang = voiceLocales[language] || 'en-IN'
     speech.rate = 0.9
+
     window.speechSynthesis.cancel()
     window.speechSynthesis.speak(speech)
   }
 
   useEffect(() => {
+    let active = true
+
     async function loadJourney() {
       try {
         const response = await fetch(SERVER + '/api/journey')
         const data = await response.json()
+
+        if (!active) return
 
         setJourneyType(data.trip)
         currentTrip.current = data.trip
@@ -245,11 +292,15 @@ export default function DriverPage({ language = 'en' }) {
           data.running ? 'Running' : 'Not Started'
         )
       } catch {
-        setError(t.serverError)
+        if (active) setError(t.serverError)
       }
     }
 
     loadJourney()
+
+    return () => {
+      active = false
+    }
   }, [language])
 
   useEffect(() => {
@@ -257,40 +308,38 @@ export default function DriverPage({ language = 'en' }) {
 
     async function checkAbsences() {
       if (checking.current) return
+
       checking.current = true
 
       try {
-        const [absenceResponse, locationResponse] =
+        const [absenceResponse, journeyResponse, stopsResponse] =
           await Promise.all([
             fetch(SERVER + '/api/admin/absences'),
             fetch(SERVER + '/api/journey'),
+            fetch(SERVER + '/api/stops'),
           ])
 
-        if (!absenceResponse.ok || !locationResponse.ok) return
+        if (
+          !absenceResponse.ok ||
+          !journeyResponse.ok ||
+          !stopsResponse.ok
+        ) return
 
         const records = await absenceResponse.json()
-        const bus = await locationResponse.json()
+        const bus = await journeyResponse.json()
+        const stops = await stopsResponse.json()
 
         if (!active) return
 
-        const today = getToday()
+        // Show all of today's absence records.
+        const todayRecords = records.filter(isToday)
+        setAbsenceRecords(todayRecords)
 
-        if (!sessionInitialized.current) {
-          records.forEach(record => {
-            announcedIds.current.add(String(record.id))
-          })
-
-          sessionInitialized.current = true
-          saveAnnouncedIds()
-          return
-        }
-
-        records.forEach(record => {
-          const recordDate = record.date || record.request_date
+        // Add today's new records to the announcement queue.
+        todayRecords.forEach(record => {
           const id = String(record.id)
 
           if (
-            recordDate === today &&
             record.stop_id &&
             record.stop_name &&
             record.name &&
@@ -305,63 +354,83 @@ export default function DriverPage({ language = 'en' }) {
 
         if (!bus.running || !journeyRunning.current) return
         if (bus.trip !== currentTrip.current) return
+        if (!voiceEnabled) return
 
-        const nextStopId = Number(bus.next_stop_id)
+        // Find the next stop's actual position in the route list.
+        const nextStopIndex = stops.findIndex(
+          stop => Number(stop.id) === Number(bus.next_stop_id)
+        )
 
+        if (nextStopIndex === -1) return
+
+        // Remove records for the wrong journey or already-passed stops.
         pendingAbsences.current =
           pendingAbsences.current.filter(record => {
             if (record.trip !== bus.trip) return false
 
-            const stopId = Number(record.stop_id)
+            const recordStopIndex = stops.findIndex(
+              stop => Number(stop.id) === Number(record.stop_id)
+            )
 
-            if (bus.trip === 'morning') {
-              return stopId >= nextStopId
-            }
+            if (recordStopIndex === -1) return false
 
-            return stopId <= nextStopId
+            return bus.trip === 'morning'
+              ? recordStopIndex >= nextStopIndex
+              : recordStopIndex <= nextStopIndex
           })
 
-        const matching = pendingAbsences.current.filter(
-          record =>
-            record.trip === bus.trip &&
-            Number(record.stop_id) === nextStopId &&
-            !announcedIds.current.has(String(record.id))
-        )
+        // Find absence records whose stops are within 1000 metres.
+        const matching = pendingAbsences.current.filter(record => {
+          const stop = stops.find(
+            item => Number(item.id) === Number(record.stop_id)
+          )
+
+          if (!stop) return false
+
+          return getDistance(
+            Number(bus.lat),
+            Number(bus.lng),
+            Number(stop.lat),
+            Number(stop.lng)
+          ) <= 1000
+        })
 
         if (matching.length === 0) return
-        if (!voiceEnabled) return
 
-        const alertResponse = await fetch(
-          SERVER + '/api/alert/1/' + nextStopId
+        // Announce only students belonging to the closest matching stop.
+        const closestRecord = matching
+          .map(record => {
+            const stop = stops.find(
+              item => Number(item.id) === Number(record.stop_id)
+            )
+
+            return {
+              record,
+              stop,
+              distance: getDistance(
+                Number(bus.lat),
+                Number(bus.lng),
+                Number(stop.lat),
+                Number(stop.lng)
+              )
+            }
+          })
+          .sort((a, b) => a.distance - b.distance)[0]
+
+        const selectedStop = closestRecord.stop
+
+        const ready = matching.filter(record =>
+          Number(record.stop_id) === Number(selectedStop.id)
         )
 
-        if (!alertResponse.ok) return
-
-        const alertData = await alertResponse.json()
-
-        if (!active || !alertData.near) return
-
-        const latestResponse = await fetch(
-          SERVER + '/api/journey'
-        )
-
-        if (!latestResponse.ok) return
-
-        const latestBus = await latestResponse.json()
-
-        if (
-          !active ||
-          !latestBus.running ||
-          latestBus.trip !== bus.trip ||
-          Number(latestBus.next_stop_id) !== nextStopId
-        ) return
+        if (ready.length === 0) return
 
         const names = [
-          ...new Set(matching.map(record => record.name))
+          ...new Set(ready.map(record => record.name))
         ]
 
         const announcement = t.announcement
-          .replace('{stop}', matching[0].stop_name)
+          .replace('{stop}', selectedStop.name)
           .replace('{names}', names.join(', '))
 
         const speech = new SpeechSynthesisUtterance(announcement)
@@ -369,7 +438,7 @@ export default function DriverPage({ language = 'en' }) {
         speech.lang = voiceLocales[language] || 'en-IN'
         speech.rate = 0.9
 
-        matching.forEach(record => {
+        ready.forEach(record => {
           announcedIds.current.add(String(record.id))
         })
 
@@ -377,7 +446,7 @@ export default function DriverPage({ language = 'en' }) {
 
         pendingAbsences.current =
           pendingAbsences.current.filter(
-            record => !matching.some(
+            record => !ready.some(
               item => String(item.id) === String(record.id)
             )
           )
@@ -385,7 +454,7 @@ export default function DriverPage({ language = 'en' }) {
         window.speechSynthesis.speak(speech)
 
       } catch {
-        // Continue checking.
+        // Keep checking if a temporary request fails.
       } finally {
         checking.current = false
       }
@@ -393,7 +462,7 @@ export default function DriverPage({ language = 'en' }) {
 
     checkAbsences()
 
-    const interval = setInterval(checkAbsences, 250)
+    const interval = setInterval(checkAbsences, 500)
 
     return () => {
       active = false
@@ -448,7 +517,11 @@ export default function DriverPage({ language = 'en' }) {
       }
 
       journeyRunning.current = false
-      window.speechSynthesis.cancel()
+      pendingAbsences.current = []
+
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel()
+      }
 
       setJourneyStatus('Completed')
       setMessage(t.ended)
@@ -631,11 +704,62 @@ export default function DriverPage({ language = 'en' }) {
             <span className="driver-icon">📱</span>
             <div>
               <h3>{t.boardingTitle}</h3>
-              <p className="muted">
-                {t.boardingDescription}
-              </p>
+              <p className="muted">{t.boardingDescription}</p>
             </div>
           </div>
+        </div>
+
+        <hr />
+
+        <div className="driver-section">
+          <div className="driver-section-title">
+            <span className="driver-icon">📋</span>
+            <div>
+              <h3>{t.absenceTitle}</h3>
+            </div>
+          </div>
+
+          {absenceRecords.length === 0 ? (
+            <p className="muted">{t.noAbsences}</p>
+          ) : (
+            <div style={{ overflowX: 'auto' }}>
+              <table style={{
+                width: '100%',
+                borderCollapse: 'collapse',
+                textAlign: 'left'
+              }}>
+                <thead>
+                  <tr>
+                    <th style={{ padding: '10px', borderBottom: '1px solid #ddd' }}>
+                      {t.student}
+                    </th>
+                    <th style={{ padding: '10px', borderBottom: '1px solid #ddd' }}>
+                      {t.stop}
+                    </th>
+                    <th style={{ padding: '10px', borderBottom: '1px solid #ddd' }}>
+                      {t.journey}
+                    </th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {absenceRecords.map(record => (
+                    <tr key={record.id}>
+                      <td style={{ padding: '10px', borderBottom: '1px solid #eee' }}>
+                        {record.name}
+                      </td>
+                      <td style={{ padding: '10px', borderBottom: '1px solid #eee' }}>
+                        {record.stop_name || '-'}
+                      </td>
+                      <td style={{ padding: '10px', borderBottom: '1px solid #eee' }}>
+                        {record.trip === 'morning' ? t.morning : t.evening}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
 
       </div>

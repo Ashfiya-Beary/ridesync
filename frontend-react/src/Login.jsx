@@ -1,23 +1,35 @@
 
 import { useState } from 'react'
 
+const students = [
+  { username: 'haneen', password: 'haneen123', studentId: 101, name: 'Haneen' },
+  { username: 'nowsiya', password: 'nowsiya123', studentId: 102, name: 'Nowsiya' },
+  { username: 'aira', password: 'aira123', studentId: 103, name: 'Aira' },
+  { username: 'zara', password: 'zara123', studentId: 104, name: 'Zara' },
+  { username: 'riya', password: 'riya123', studentId: 105, name: 'Riya' },
+  { username: 'sara', password: 'sara123', studentId: 106, name: 'Sara' },
+  { username: 'alia', password: 'alia123', studentId: 107, name: 'Alia' },
+  { username: 'mina', password: 'mina123', studentId: 108, name: 'Mina' },
+  { username: 'hana', password: 'hana123', studentId: 109, name: 'Hana' },
+  { username: 'anya', password: 'anya123', studentId: 110, name: 'Anya' }
+]
+
 export default function Login({ onLogin }) {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
 
   function handleLogin() {
-    if (username === 'haneen' && password === 'haneen123') {
+    const student = students.find(
+      (item) => item.username === username.trim().toLowerCase() &&
+                item.password === password
+    )
+
+    if (student) {
       onLogin({
         role: 'student',
-        studentId: 101,
-        name: 'Haneen'
-      })
-    } else if (username === 'nowsiya' && password === 'nowsiya123') {
-      onLogin({
-        role: 'student',
-        studentId: 102,
-        name: 'Nowsiya'
+        studentId: student.studentId,
+        name: student.name
       })
     } else if (username === 'admin' && password === 'admin123') {
       onLogin({ role: 'admin' })
@@ -50,8 +62,6 @@ export default function Login({ onLogin }) {
           boxShadow: '0 18px 55px rgba(30, 65, 85, 0.15)'
         }}
       >
-
-        {/* Campus welcome section */}
         <div style={{
           padding: '55px 38px',
           background: 'linear-gradient(145deg, #173b59, #347b78)',
@@ -61,37 +71,17 @@ export default function Login({ onLogin }) {
           justifyContent: 'center',
           minHeight: '480px'
         }}>
-          <div style={{ fontSize: '48px', marginBottom: '18px' }}>
-            🚌
-          </div>
-
-          <h1 style={{
-            fontSize: '38px',
-            margin: '0 0 14px',
-            color: 'white',
-            letterSpacing: '1px'
-          }}>
+          <div style={{ fontSize: '48px', marginBottom: '18px' }}>🚌</div>
+          <h1 style={{ fontSize: '38px', margin: '0 0 14px', color: 'white' }}>
             RideSync
           </h1>
-
-          <h2 style={{
-            color: 'white',
-            fontSize: '21px',
-            lineHeight: 1.4,
-            marginBottom: '16px'
-          }}>
+          <h2 style={{ color: 'white', fontSize: '21px', lineHeight: 1.4 }}>
             Your Campus Journey, Connected.
           </h2>
-
-          <p style={{
-            color: '#e0eeee',
-            lineHeight: 1.8,
-            fontSize: '15px'
-          }}>
+          <p style={{ color: '#e0eeee', lineHeight: 1.8, fontSize: '15px' }}>
             A smarter way to stay connected with your college bus.
             Track your journey, check bus arrival times and stay updated.
           </p>
-
           <div style={{
             marginTop: '35px',
             padding: '15px',
@@ -106,7 +96,6 @@ export default function Login({ onLogin }) {
           </div>
         </div>
 
-        {/* Login section */}
         <div style={{
           padding: '55px 38px',
           display: 'flex',
@@ -121,15 +110,9 @@ export default function Login({ onLogin }) {
           }}>
             WELCOME BACK
           </p>
-
-          <h2 style={{
-            color: '#173b59',
-            fontSize: '29px',
-            margin: '8px 0'
-          }}>
+          <h2 style={{ color: '#173b59', fontSize: '29px', margin: '8px 0' }}>
             Login to RideSync
           </h2>
-
           <p className="muted" style={{ marginBottom: '28px' }}>
             Enter your details to continue.
           </p>
@@ -161,20 +144,13 @@ export default function Login({ onLogin }) {
           />
 
           {error && (
-            <p className="error" style={{ marginBottom: '15px' }}>
-              {error}
-            </p>
+            <p className="error" style={{ marginBottom: '15px' }}>{error}</p>
           )}
 
           <button
             className="btn"
             onClick={handleLogin}
-            style={{
-              width: '100%',
-              padding: '13px',
-              marginTop: '8px',
-              fontSize: '16px'
-            }}
+            style={{ width: '100%', padding: '13px', marginTop: '8px', fontSize: '16px' }}
           >
             Login to Dashboard →
           </button>
