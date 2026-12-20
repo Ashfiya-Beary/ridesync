@@ -20,7 +20,7 @@ fetch(SERVER + "/api/stops")
   .then(function (stops) {
     allStops = stops;
     showStops(stops);
-    showPanel(allStops, null, null, null);
+    showPanel(allStops, null, null, null); 
     startBus();
   })
   .catch(function (error) {

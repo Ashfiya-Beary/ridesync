@@ -1,14 +1,81 @@
+
 .student-layout {
   display: grid;
-  grid-template-columns: 1fr 320px;
-  gap: 16px;
+  grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr);
+  gap: 22px;
   align-items: start;
 }
-.map-card { padding: 0; overflow: hidden; }
-.map-box { height: 70vh; width: 100%; }
-.eta { font-size: 18px; font-weight: bold; color: var(--blue); }
 
+/* Map section */
+.map-card {
+  padding: 0;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid #d8e3e8;
+  box-shadow: 0 8px 25px rgba(35, 65, 85, 0.09);
+}
+
+.map-box {
+  height: 72vh;
+  min-height: 450px;
+  width: 100%;
+  z-index: 1;
+}
+
+/* ETA display */
+.eta {
+  font-size: 19px;
+  font-weight: bold;
+  color: #25845e;
+  background: #e7f5ed;
+  padding: 13px 15px;
+  border-radius: 10px;
+  border-left: 4px solid #25845e;
+}
+
+/* Dashboard card spacing */
+.student-layout > .card {
+  border-radius: 17px;
+}
+
+.student-layout h2 {
+  margin-top: 5px;
+  margin-bottom: 13px;
+}
+
+.student-layout hr {
+  border: 0;
+  border-top: 1px solid #e1e9ec;
+  margin: 22px 0;
+}
+
+.student-layout label {
+  display: block;
+  margin-bottom: 7px;
+  color: #294b63;
+  font-weight: 600;
+}
+
+.student-layout p {
+  line-height: 1.6;
+}
+
+/* Responsive design */
 @media (max-width: 800px) {
-  .student-layout { grid-template-columns: 1fr; }
-  .map-box { height: 50vh; }
+  .student-layout {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .map-box {
+    height: 50vh;
+    min-height: 320px;
+  }
+}
+
+@media (max-width: 480px) {
+  .map-box {
+    height: 42vh;
+    min-height: 280px;
+  }
 }

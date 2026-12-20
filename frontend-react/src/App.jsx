@@ -1,22 +1,35 @@
+
 import { useState } from 'react'
 import Navbar from './Navbar.jsx'
 import Login from './Login.jsx'
 import StudentPage from './StudentPage.jsx'
 import AdminDashboard from './AdminDashboard.jsx'
+import DriverPage from './DriverPage.jsx'
 
 export default function App() {
-  const [role, setRole] = useState(null)
+  const [session, setSession] = useState(null)
+  const [language, setLanguage] = useState('en')
 
-  // Nobody is logged in: show the login page
-  if (role === null) {
-    return <Login onLogin={setRole} />
+  if (session === null) {
+    return <Login onLogin={setSession} />
   }
 
-  // Someone is logged in: show the top bar and the right page
   return (
     <div>
-      <Navbar role={role} onLogout={() => setRole(null)} />
-      {role === 'admin' ? <AdminDashboard /> : <StudentPage />}
+      <Navbar
+        role={session.role}
+        onLogout={() => setSession(null)}
+        language={language}
+        setLanguage={setLanguage}
+      />
+
+      {session.role === 'admin' ? (
+        <AdminDashboard language={language} />
+      ) : session.role === 'driver' ? (
+        <DriverPage language={language} />
+      ) : (
+        <StudentPage student={session} language={language} />
+      )}
     </div>
   )
 }

@@ -1,3 +1,4 @@
+
 import { useState } from 'react'
 
 export default function Login({ onLogin }) {
@@ -6,36 +7,196 @@ export default function Login({ onLogin }) {
   const [error, setError] = useState('')
 
   function handleLogin() {
-    if (username === 'student' && password === 'student123') {
-      onLogin('student')
+    if (username === 'haneen' && password === 'haneen123') {
+      onLogin({
+        role: 'student',
+        studentId: 101,
+        name: 'Haneen'
+      })
+    } else if (username === 'nowsiya' && password === 'nowsiya123') {
+      onLogin({
+        role: 'student',
+        studentId: 102,
+        name: 'Nowsiya'
+      })
     } else if (username === 'admin' && password === 'admin123') {
-      onLogin('admin')
+      onLogin({ role: 'admin' })
+    } else if (username === 'driver' && password === 'driver123') {
+      onLogin({ role: 'driver' })
     } else {
       setError('Wrong username or password')
     }
   }
 
   return (
-    <div className="container" style={{ maxWidth: 400 }}>
-      <div className="card">
-        <h2>RideSync</h2>
-        <p className="muted">College Bus Tracking System</p>
-        <label>Username</label>
-        <input
-          className="input"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-        />
-        <label>Password</label>
-        <input
-          className="input"
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-        {error && <p className="error">{error}</p>}
-        <button className="btn" onClick={handleLogin}>Login</button>
+    <div style={{
+      minHeight: '100vh',
+      padding: '35px 18px',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      background: 'linear-gradient(135deg, #e8f2ed, #e6f0f8)'
+    }}>
+      <div
+        className="ridesync-login-layout"
+        style={{
+          width: '100%',
+          maxWidth: '950px',
+          display: 'grid',
+          gridTemplateColumns: '1fr 1fr',
+          background: 'white',
+          borderRadius: '24px',
+          overflow: 'hidden',
+          boxShadow: '0 18px 55px rgba(30, 65, 85, 0.15)'
+        }}
+      >
+
+        {/* Campus welcome section */}
+        <div style={{
+          padding: '55px 38px',
+          background: 'linear-gradient(145deg, #173b59, #347b78)',
+          color: 'white',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'center',
+          minHeight: '480px'
+        }}>
+          <div style={{ fontSize: '48px', marginBottom: '18px' }}>
+            🚌
+          </div>
+
+          <h1 style={{
+            fontSize: '38px',
+            margin: '0 0 14px',
+            color: 'white',
+            letterSpacing: '1px'
+          }}>
+            RideSync
+          </h1>
+
+          <h2 style={{
+            color: 'white',
+            fontSize: '21px',
+            lineHeight: 1.4,
+            marginBottom: '16px'
+          }}>
+            Your Campus Journey, Connected.
+          </h2>
+
+          <p style={{
+            color: '#e0eeee',
+            lineHeight: 1.8,
+            fontSize: '15px'
+          }}>
+            A smarter way to stay connected with your college bus.
+            Track your journey, check bus arrival times and stay updated.
+          </p>
+
+          <div style={{
+            marginTop: '35px',
+            padding: '15px',
+            borderRadius: '12px',
+            background: 'rgba(255,255,255,0.12)',
+            fontSize: '14px',
+            lineHeight: 1.7
+          }}>
+            <strong>College Bus Tracking System</strong>
+            <br />
+            Safe • Simple • Connected
+          </div>
+        </div>
+
+        {/* Login section */}
+        <div style={{
+          padding: '55px 38px',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'center'
+        }}>
+          <p style={{
+            color: '#347b78',
+            fontWeight: 'bold',
+            fontSize: '13px',
+            letterSpacing: '2px'
+          }}>
+            WELCOME BACK
+          </p>
+
+          <h2 style={{
+            color: '#173b59',
+            fontSize: '29px',
+            margin: '8px 0'
+          }}>
+            Login to RideSync
+          </h2>
+
+          <p className="muted" style={{ marginBottom: '28px' }}>
+            Enter your details to continue.
+          </p>
+
+          <label style={{ fontWeight: '600' }}>Username</label>
+          <input
+            className="input"
+            placeholder="Enter username"
+            value={username}
+            onChange={(e) => {
+              setUsername(e.target.value)
+              setError('')
+            }}
+          />
+
+          <label style={{ fontWeight: '600' }}>Password</label>
+          <input
+            className="input"
+            placeholder="Enter password"
+            type="password"
+            value={password}
+            onChange={(e) => {
+              setPassword(e.target.value)
+              setError('')
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') handleLogin()
+            }}
+          />
+
+          {error && (
+            <p className="error" style={{ marginBottom: '15px' }}>
+              {error}
+            </p>
+          )}
+
+          <button
+            className="btn"
+            onClick={handleLogin}
+            style={{
+              width: '100%',
+              padding: '13px',
+              marginTop: '8px',
+              fontSize: '16px'
+            }}
+          >
+            Login to Dashboard →
+          </button>
+
+          <p style={{
+            textAlign: 'center',
+            color: '#81909c',
+            fontSize: '12px',
+            marginTop: '30px'
+          }}>
+            © RideSync | College Transport System
+          </p>
+        </div>
       </div>
+
+      <style>{`
+        @media (max-width: 700px) {
+          .ridesync-login-layout {
+            grid-template-columns: 1fr !important;
+          }
+        }
+      `}</style>
     </div>
   )
 }
